@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Defender - Free Browser Game</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Google AdSense -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <!-- Game Canvas Container -->
+    <div class="canvas-container">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Game UI Overlays -->
+      <div id="welcomeScreen" class="overlay">
+        <div class="overlay-content">
+          <h1><i class="fas fa-rocket"></i> SPACE DEFENDER</h1>
+          <p class="tagline">Free browser game - No login required!</p>
+
+          <div class="instructions">
+            <h2><i class="fas fa-gamepad"></i> HOW TO PLAY</h2>
+            <div class="controls-info">
+              <div class="control-item">
+                <div class="key">←</div>
+                <div class="key">A</div>
+                <span>Move Left</span>
+              </div>
+              <div class="control-item">
+                <div class="key">→</div>
+                <div class="key">D</div>
+                <span>Move Right</span>
+              </div>
+              <div class="control-item">
+                <div class="key space">SPACE</div>
+                <span>Shoot</span>
+              </div>
+              <div class="control-item">
+                <div class="key">P</div>
+                <span>Pause</span>
+              </div>
+            </div>
+
+            <div class="power-up-info">
+              <h3>Collect Power-ups:</h3>
+              <div class="power-up-examples">
+                <div class="power-up-example">
+                  <div class="power-up-icon rapid">
+                    <i class="fas fa-bolt"></i>
+                  </div>
+                  <span>Rapid Fire</span>
+                </div>
+                <div class="power-up-example">
+                  <div class="power-up-icon shield">
+                    <i class="fas fa-shield-alt"></i>
+                  </div>
+                  <span>Shield</span>
+                </div>
+                <div class="power-up-example">
+                  <div class="power-up-icon double">
+                    <i class="fas fa-star"></i>
+                  </div>
+                  <span>Double Score</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="leaderboard-preview" id="leaderboardPreview">
+            <h3><i class="fas fa-trophy"></i> TOP SCORES</h3>
+            <div id="topScoresList"></div>
+          </div>
+
+          <button id="startGameBtn" class="btn-start">
+            <i class="fas fa-play"></i> START GAME
+          </button>
+
+          <div class="game-tip">
+            <i class="fas fa-lightbulb"></i> Tip: Destroy enemies and collect
+            power-ups to survive longer!
+          </div>
+        </div>
+      </div>
+
+      <div id="gameOverScreen" class="overlay">
+        <div class="overlay-content">
+          <h2>GAME OVER</h2>
+          <div class="final-stats">
+            <div class="final-stat">
+              <span class="stat-label">SCORE</span>
+              <span id="finalScore" class="stat-value">0</span>
+            </div>
+            <div class="final-stat">
+              <span class="stat-label">HIGH SCORE</span>
+              <span id="highScore" class="stat-value">0</span>
+            </div>
+            <div class="final-stat">
+              <span class="stat-label">LEVEL</span>
+              <span id="finalLevel" class="stat-value">1</span>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="playAgainBtn" class="btn-start">
+              <i class="fas fa-redo"></i> PLAY AGAIN
+            </button>
+            <button id="backToMenuBtn" class="btn-menu">
+              <i class="fas fa-home"></i> MENU
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pauseScreen" class="overlay">
+        <div class="overlay-content">
+          <h2>GAME PAUSED</h2>
+          <div class="pause-stats">
+            <div class="pause-stat">
+              <span>SCORE:</span>
+              <span id="pauseScore">0</span>
+            </div>
+            <div class="pause-stat">
+              <span>LEVEL:</span>
+              <span id="pauseLevel">1</span>
+            </div>
+            <div class="pause-stat">
+              <span>LIVES:</span>
+              <span id="pauseLives">3</span>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="resumeBtn" class="btn-start">
+              <i class="fas fa-play"></i> RESUME
+            </button>
+            <button id="quitBtn" class="btn-menu">
+              <i class="fas fa-home"></i> MENU
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game HUD -->
+      <div id="gameHUD" class="hud">
+        <div class="hud-left">
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScore" class="hud-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">LEVEL</span>
+            <span id="hudLevel" class="hud-value">1</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="lives">
+            <span id="hudLives">3</span> <i class="fas fa-heart"></i>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-stat">
+            <span class="hud-label">HIGH SCORE</span>
+            <span id="hudHighScore" class="hud-value">0</span>
+          </div>
+          <div class="hud-controls">
+            <button id="pauseBtn" class="hud-btn" title="Pause (P)">
+              <i class="fas fa-pause"></i>
+            </button>
+            <button id="soundToggle" class="hud-btn" title="Toggle Sound">
+              <i class="fas fa-volume-up"></i>
+            </button>
+            <button id="helpBtn" class="hud-btn" title="How to Play">
+              <i class="fas fa-question"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Power-up HUD -->
+      <div id="powerUpHUD" class="power-up-hud">
+        <div class="power-up-item" id="rapidFireHUD" title="Rapid Fire">
+          <i class="fas fa-bolt"></i>
+          <div class="power-up-timer"></div>
+        </div>
+        <div class="power-up-item" id="shieldHUD" title="Shield">
+          <i class="fas fa-shield-alt"></i>
+          <div class="power-up-timer"></div>
+        </div>
+        <div class="power-up-item" id="doubleScoreHUD" title="Double Score">
+          <i class="fas fa-star"></i>
+          <div class="power-up-timer"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Controls -->
+      <div id="mobileControls" class="mobile-controls">
+        <div class="mobile-row">
+          <button id="leftBtn" class="mobile-btn move-btn">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <button id="shootBtn" class="mobile-btn shoot-btn">
+            <i class="fas fa-bullseye"></i>
+          </button>
+          <button id="rightBtn" class="mobile-btn move-btn">
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ad Banner -->
+      <div id="adBanner" class="ad-banner">
+        <div class="ad-content">
+          <span class="ad-label">ADVERTISEMENT</span>
+          <!-- Google AdSense Ad Unit -->
+          <ins
+            class="adsbygoogle"
+            style="display: block"
+            data-ad-client="ca-pub-YOUR_PUBLISHER_ID"
+            data-ad-slot="1234567890"
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+          ></ins>
+          <button id="closeAd" class="close-ad">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio elements -->
+    <audio
+      id="shootSound"
+      src="https://assets.mixkit.co/sfx/preview/mixkit-laser-weapon-shot-1671.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="explosionSound"
+      src="https://assets.mixkit.co/sfx/preview/mixkit-explosion-with-debris-1993.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="powerUpSound"
+      src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"
+      preload="auto"
+    ></audio>
+    <audio
+      id="bgMusic"
+      loop
+      src="https://assets.mixkit.co/music/preview/mixkit-game-show-suspense-waiting-667.mp3"
+      preload="auto"
+    ></audio>
+
+    <script src="game.js"></script>
+  </body>
+</html>
